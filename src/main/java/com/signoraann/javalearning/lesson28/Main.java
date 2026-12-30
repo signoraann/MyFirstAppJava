@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Optional;
 import java.util.Scanner;
 
 public class Main {
@@ -30,8 +29,8 @@ public class Main {
                 scanner.next();
             }
             Long id = scanner.nextLong();
-            Optional<User> userOptional = userDao.findUserById(id);
-            userOptional.ifPresent(user -> LOGGER.info("User found: {}", user));
+            User user = userDao.findUserById(id);
+            LOGGER.info("User found: {}", user);
 
         } catch (UserNotFoundException exception) {
             LOGGER.error(exception.getMessage());

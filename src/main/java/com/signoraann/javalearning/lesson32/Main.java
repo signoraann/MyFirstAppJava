@@ -129,7 +129,7 @@ public class Main {
 
     private static void handleFindUserById(Scanner scanner, UserDao userDao) {
         var searchId = readUsersInputId(scanner);
-        userDao.findUserById(searchId).ifPresent(user -> LOGGER.info("Found user by id={}: {}", searchId, user));
+        LOGGER.info("Found user by id={}: {}", searchId, userDao.findUserById(searchId));
     }
 
     private static void handleDeleteUserByEmail(Scanner scanner, UserDao userDao) {
