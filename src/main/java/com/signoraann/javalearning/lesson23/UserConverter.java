@@ -7,15 +7,19 @@ import java.io.Reader;
 import java.lang.reflect.Type;
 import java.util.List;
 
-public class UserConverter {
+public class UserConverter<T> {
     private final Gson gson = new Gson();
-    private final Type userListType = new TypeToken<List<User>>() {}.getType();
+    private final Type listType;
 
-    public List<User> fromJson(Reader reader) {
-        return gson.fromJson(reader, userListType);
+    public UserConverter(Class<T> clazz) {
+        this.listType = TypeToken.getParameterized(List.class, clazz).getType();
     }
 
-    public String toJson(List<User> users) {
+    public List<T> fromJson(Reader reader) {
+        return gson.fromJson(reader, listType);
+    }
+
+    public String toJson(List<T> users) {
         return gson.toJson(users);
     }
 }

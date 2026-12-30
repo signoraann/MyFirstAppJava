@@ -64,7 +64,7 @@ public class UserDaoJdbc implements UserDao {
     }
 
     @Override
-    public Optional<User> findUserById(Long id) {
+    public User findUserById(Long id) {
         String findUserByIdSql = """
             SELECT id,username,email,age, created_at
             FROM users
@@ -74,13 +74,13 @@ public class UserDaoJdbc implements UserDao {
             preparedStatement.setLong(1, id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
-                    return Optional.of(mapRow(resultSet));
+                    return mapRow(resultSet);
                 }
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Error occurred while searching user by id " + id, e);
         }
-        return Optional.empty();
+        throw new UserNotFoundException("User with id " + id + " not found!");
     }
 
     @Override

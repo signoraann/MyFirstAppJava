@@ -9,7 +9,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class UserConverterTest {
-    private final UserConverter converter = new UserConverter();
+    private final UserConverter<User> CONVERTER = new UserConverter<>(User.class);
     private static final String ANN_JSON = """
         [
           {
@@ -28,7 +28,7 @@ class UserConverterTest {
 
     @Test
     void fromJsonHappyPath() {
-        List<User> users = converter.fromJson(new StringReader(ANN_JSON));
+        List<User> users = CONVERTER.fromJson(new StringReader(ANN_JSON));
         assertNotNull(users);
         assertEquals("Ann", users.getFirst().name());
         assertEquals(19, users.getFirst().age());
@@ -39,41 +39,41 @@ class UserConverterTest {
     @Test
     void fromJsonEmptyArrayReturnsEmptyList() {
         StringReader reader = new StringReader("[]");
-        List<User> users = converter.fromJson(reader);
+        List<User> users = CONVERTER.fromJson(reader);
         assertTrue(users.isEmpty());
     }
 
     @Test
     void fromJsonEmptyInputReturnsNull() {
         StringReader reader = new StringReader("");
-        List<User> users = converter.fromJson(reader);
+        List<User> users = CONVERTER.fromJson(reader);
         assertNull(users);
     }
 
     @Test
     void fromJsonInvalidFormatThrowsJsonSyntaxException() {
         StringReader reader = new StringReader("\"string\"");
-        JsonSyntaxException exception = assertThrows(JsonSyntaxException.class, () -> converter.fromJson(reader));
+        JsonSyntaxException exception = assertThrows(JsonSyntaxException.class, () -> CONVERTER.fromJson(reader));
         assertInstanceOf(IllegalStateException.class, exception.getCause());
     }
 
     @Test
     void fromJsonSetsNullPostcodeWhenMissingInJson() {
-        List<User> users = converter.fromJson(new StringReader(ANN_JSON));
+        List<User> users = CONVERTER.fromJson(new StringReader(ANN_JSON));
         assertNull(users.getFirst().address().postcode());
     }
 
     @Test
     void fromJsonCaseMismatchReturnsNullField() {
         String json = "[{\"name\": \"Ann\", \"Age\": 19}]";
-        List<User> users = converter.fromJson(new StringReader(json));
+        List<User> users = CONVERTER.fromJson(new StringReader(json));
         assertNull(users.getFirst().age());
     }
 
     @Test
     void fromJsonNullAgeSetsNullField() {
         String json = "[{\"name\": \"Ann\", \"age\": null}]";
-        List<User> users = converter.fromJson(new StringReader(json));
+        List<User> users = CONVERTER.fromJson(new StringReader(json));
         assertNull(users.getFirst().age());
     }
 
@@ -82,14 +82,14 @@ class UserConverterTest {
         Address address = new Address("Belarus", "Brest", "Lenina", "20", 123456);
         User user = new User("Ann", 19, List.of("reading", "dancing"), address);
         List<User> users = List.of(user);
-        String json = converter.toJson(users);
-        List<User> backToObject = converter.fromJson(new StringReader(json));
+        String json = CONVERTER.toJson(users);
+        List<User> backToObject = CONVERTER.fromJson(new StringReader(json));
         assertEquals(users, backToObject);
     }
 
     @Test
     void toJsonNullListReturnsNullLiteral() {
-        String json = converter.toJson(null);
+        String json = CONVERTER.toJson(null);
         assertEquals("null", json);
     }
 
@@ -97,7 +97,7 @@ class UserConverterTest {
     void toJsonOmitsIncludesNullFields() {
         User user = new User("Ann", null, null, null);
         List<User> users = List.of(user);
-        String json = converter.toJson(users);
+        String json = CONVERTER.toJson(users);
         assertFalse(json.contains("\"age\":null"));
     }
 }
