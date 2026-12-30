@@ -4,7 +4,7 @@ import com.signoraann.javalearning.lesson26.DatabaseManager;
 import com.signoraann.javalearning.lesson26.User;
 import com.signoraann.javalearning.lesson28.UserDao;
 import com.signoraann.javalearning.lesson28.UserDaoJdbc;
-import com.signoraann.javalearning.lesson34.UserNotFoundException;
+import com.signoraann.javalearning.lesson28.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

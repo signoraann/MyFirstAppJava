@@ -3,7 +3,6 @@ package com.signoraann.javalearning.lesson28;
 import com.signoraann.javalearning.lesson26.DatabaseManager;
 import com.signoraann.javalearning.lesson26.User;
 import com.signoraann.javalearning.lesson27.UserGenerator;
-import com.signoraann.javalearning.lesson34.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

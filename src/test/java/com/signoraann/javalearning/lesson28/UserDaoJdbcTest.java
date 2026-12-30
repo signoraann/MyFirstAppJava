@@ -1,7 +1,6 @@
 package com.signoraann.javalearning.lesson28;
 
 import com.signoraann.javalearning.lesson26.User;
-import com.signoraann.javalearning.lesson34.UserNotFoundException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,7 +13,6 @@ import java.sql.Statement;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 class UserDaoJdbcTest {
     private static final String DEAN_USERNAME = "Dean";
@@ -67,12 +65,11 @@ class UserDaoJdbcTest {
         User user = new User(null, DEAN_USERNAME, DEAN_EMAIL, DEFAULT_AGE);
         OffsetDateTime beforeSave = OffsetDateTime.now();
         userDao.saveUser(user);
-        Optional<User> found = userDao.findUserById(1L);
-        assertTrue(found.isPresent());
-        assertEquals(DEAN_USERNAME, found.get().username());
-        assertEquals(DEAN_EMAIL, found.get().email());
-        assertEquals(DEFAULT_AGE, found.get().age());
-        assertFalse(found.get().createdAt().isBefore(beforeSave));
+        User found = userDao.findUserById(1L);
+        assertEquals(DEAN_USERNAME, found.username());
+        assertEquals(DEAN_EMAIL, found.email());
+        assertEquals(DEFAULT_AGE, found.age());
+        assertFalse(found.createdAt().isBefore(beforeSave));
     }
 
     @Test
@@ -89,8 +86,8 @@ class UserDaoJdbcTest {
     }
 
     @Test
-    void testFindUserByUsernameThrowCustomExceptionWhenUserIsNotFound() {
-        assertThrows(UserNotFoundException.class, () -> userDao.findUsersByUsername(ALLY_USERNAME));
+    void testFindUserByUsernameWhenUserIsNotFoundReturnsEmptyOptionalObject() {
+        assertTrue(userDao.findUsersByUsername("Sam").isEmpty());
     }
 
     @Test
@@ -98,8 +95,8 @@ class UserDaoJdbcTest {
         User user = new User(null, DEAN_USERNAME, DEAN_EMAIL, DEFAULT_AGE);
         userDao.saveUser(user);
         assertFalse(userDao.findUsersByUsername(DEAN_USERNAME).isEmpty());
-        userDao.deleteByEmail(DEAN_EMAIL);
-        assertThrows(UserNotFoundException.class, () -> userDao.findUsersByUsername(DEAN_USERNAME));
+        assertTrue(userDao.deleteByEmail(DEAN_EMAIL));
+        assertTrue(userDao.findUsersByUsername(DEAN_USERNAME).isEmpty());
     }
 
     @Test

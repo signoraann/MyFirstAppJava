@@ -1,7 +1,6 @@
 package com.signoraann.javalearning.lesson28;
 
 import com.signoraann.javalearning.lesson26.User;
-import com.signoraann.javalearning.lesson34.UserNotFoundException;
 
 import java.sql.*;
 import java.time.OffsetDateTime;
@@ -61,14 +60,11 @@ public class UserDaoJdbc implements UserDao {
         } catch (SQLException e) {
             throw new IllegalStateException("Error occurred while searching user by username " + username, e);
         }
-        if (foundUsersByUsername.isEmpty()) {
-            throw new UserNotFoundException("User with username " + username + " not found");
-        }
         return foundUsersByUsername;
     }
 
     @Override
-    public Optional<User> findUserById(Long id) {
+    public User findUserById(Long id) {
         String findUserByIdSql = """
             SELECT id,username,email,age, created_at
             FROM users
@@ -78,7 +74,7 @@ public class UserDaoJdbc implements UserDao {
             preparedStatement.setLong(1, id);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
-                    return Optional.of(mapRow(resultSet));
+                    return mapRow(resultSet);
                 }
             }
         } catch (SQLException e) {
